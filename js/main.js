@@ -26,7 +26,7 @@
 	const fullHeight = function() {
 		if (!isMobile.any()) {
 			const setHeight = () => {
-				$('.js-fullheight').css('height', $(window).height());
+				$('.js-fullheight').css('min-height', $(window).height());
 			};
 			setHeight();
 			// Debounce resize
@@ -54,10 +54,8 @@
 	};
 
 	const contentWayPoint = function() {
-		let i = 0;
 		$('.animate-box').waypoint(function(direction) {
 			if (direction === 'down' && !$(this.element).hasClass('animated-fast')) {
-				i++;
 				$(this.element).addClass('item-animate');
 				setTimeout(function() {
 					$('body .animate-box.item-animate').each(function(k) {
@@ -74,11 +72,11 @@
 								el.addClass('fadeInUp animated-fast');
 							}
 							el.removeClass('item-animate');
-						}, k * 100, 'easeInOutExpo');
+						}, k * 80, 'easeInOutExpo');
 					});
 				}, 50);
 			}
-		}, { offset: '85%' });
+		}, { offset: '95%' });
 	};
 
 	const goToTop = function() {
@@ -99,45 +97,29 @@
 		});
 	};
 
-	const pieChart = function() {
-		if ($.fn.easyPieChart) {
-			$('.chart').easyPieChart({
-				scaleColor: false,
-				lineWidth: 4,
-				lineCap: 'butt',
-				barColor: '#FF9000',
-				trackColor: "#f5f5f5",
-				size: 160,
-				animate: 1000
-			});
-		} else {
-			console.warn("easyPieChart plugin is missing.");
-		}
-	};
-
 	document.addEventListener('DOMContentLoaded', function () {
 		const navLinks = document.querySelectorAll('.nav-link');
 		const navbarCollapse = document.getElementById('navbar');
-	
+
 		navLinks.forEach(link => {
 			link.addEventListener('click', () => {
-				if (navbarCollapse.classList.contains('in')) { // For Bootstrap 3
+				if (navbarCollapse && navbarCollapse.classList.contains('in')) {
 					navbarCollapse.classList.remove('in');
 					navbarCollapse.classList.add('collapse');
 				}
 			});
 		});
-	});	
+	});
 
-	const skillsWayPoint = function() {
-		if ($('#fh5co-skills').length > 0) {
-			$('#fh5co-skills').waypoint(function(direction) {
-				if (direction === 'down' && !$(this.element).hasClass('animated')) {
-					setTimeout(pieChart, 400);
-					$(this.element).addClass('animated');
-				}
-			}, { offset: '90%' });
-		}
+	// Reveal animate-box elements already in or above viewport on load/scroll
+	const revealVisibleBoxes = function() {
+		const threshold = window.innerHeight * 0.95;
+		document.querySelectorAll('.animate-box:not(.animated-fast)').forEach(el => {
+			const rect = el.getBoundingClientRect();
+			if (rect.top <= threshold) {
+				el.classList.add('fadeInUp', 'animated-fast');
+			}
+		});
 	};
 
 	// Loading page
@@ -151,7 +133,13 @@
 		loaderPage();
 		fullHeight();
 		parallax();
-		skillsWayPoint();
+		revealVisibleBoxes();
+		$(window).on('load scroll resize', debounce(function() {
+			revealVisibleBoxes();
+			if (window.Waypoint) {
+				Waypoint.refreshAll();
+			}
+		}, 120));
 	});
 
 }());
